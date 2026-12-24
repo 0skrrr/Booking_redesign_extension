@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "app.name",
+  "description": "app.description",
+  "version": "0.0.0",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": ["https://www.booking.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.booking.com/*"],
+      "css": ["content.css"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
