@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "app.name",
-  "description": "app.description",
+  "name": "__MSG_appName__",
+  "description": "__MSG_appDescription__",
+  "default_locale": "en",
   "version": "0.0.0",
   "minimum_chrome_version": "120",
   "permissions": ["storage", "declarativeNetRequestWithHostAccess"],

@@ -33,6 +33,8 @@ export function keepPortableFilters(filters: string): string {
     .join(';');
 }
 
+export const activeFilters = (url: URL) => (url.searchParams.get('nflt') ?? '').split(';');
+
 export function readSavedSearch(url: URL): SavedSearch {
   const order = url.searchParams.get('order') ?? '';
   return {

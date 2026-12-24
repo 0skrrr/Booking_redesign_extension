@@ -12,7 +12,7 @@ export function countNights(url: URL): number {
 
 const formatters = new Map<string, Intl.NumberFormat>();
 
-function formatterFor(language: string): Intl.NumberFormat {
+export function priceFormatter(language: string): Intl.NumberFormat {
   const known = formatters.get(language);
   if (known) return known;
   const formatter = new Intl.NumberFormat(language || undefined);
@@ -30,7 +30,7 @@ export function pricePerNight(totalText: string, nights: number, language: strin
   const amountText = amountPattern.exec(totalText)?.[0];
   if (!amountText || nights < 1) return null;
   const perNight = Math.round(parseAmount(amountText) / nights);
-  const formatted = formatterFor(language).format(perNight);
+  const formatted = priceFormatter(language).format(perNight);
   return totalText.replace(amountText, formatted).trim();
 }
 

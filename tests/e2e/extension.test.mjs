@@ -6,6 +6,8 @@ const vienna = `${site}/searchresults.html?ss=Vienna&checkin=2027-02-12&checkout
 const filtered = `${vienna}&nflt=fc%3D2%3Bdi%3D2308&order=price`;
 const salzburg = vienna.replace('Vienna', 'Salzburg');
 
+const longestWait = 8000;
+
 let server;
 let browser;
 let page;
@@ -16,7 +18,7 @@ const stored = () => worker.evaluate(() => chrome.storage.local.get(null));
 
 async function openResults(address = vienna) {
   await page.goto(address);
-  await page.locator('.calm-controls').first().waitFor({ state: 'attached' });
+  await page.locator('.card').first().waitFor();
 }
 
 async function waitForRules(count) {
@@ -27,6 +29,7 @@ async function waitForRules(count) {
 before(async () => {
   server = await startSite(25);
   browser = await startBrowser(server.port, { withExtension: true });
+  browser.setDefaultTimeout(longestWait);
   worker = browser.serviceWorkers()[0] ?? (await browser.waitForEvent('serviceworker'));
 });
 
@@ -44,15 +47,91 @@ after(async () => {
   server?.stop();
 });
 
-test('cards show the price per night and lose ads, pressure and tiny scores', async () => {
+test('cards are redrawn with price per night first and without clutter', async () => {
   await openResults();
-  assert.match(await cardFor(1).locator('.calm-per-night').textContent(), /1,490 Kč per night/);
-  assert.equal(await cardFor(1).getByText('Preferred').isVisible(), false);
+  const card = cardFor(1);
+  assert.equal((await card.locator('.amount').textContent()).trim(), '1,490 Kč');
+  for (const text of ['2,980 Kč in total', '8.2', 'Very good 1201 reviews', 'Sign in for this']) {
+    assert.equal(await card.locator('.card').getByText(text).first().isVisible(), true, text);
+  }
+  assert.equal(
+    await card.getByText('Prague 4, Prague, 5.7 km from centre, 3 stars').isVisible(),
+    true,
+  );
+  assert.equal(await card.getByText('Preferred').isVisible(), false);
   assert.equal(await cardFor(2).isVisible(), false);
   assert.equal(await cardFor(3).isVisible(), false);
   assert.equal(await cardFor(6).getByText('left at this price').isVisible(), false);
   await page.getByText('2 results hidden. Show them').click();
-  assert.equal(await cardFor(2).isVisible(), true);
+  await cardFor(2).locator('.card').getByText('Ad', { exact: true }).waitFor();
+});
+
+test('the Czech site gets the same treatment, in Czech', async () => {
+  await openResults(vienna.replace('searchresults.html', 'searchresults.cs.html'));
+  const card = cardFor(1).locator('.card');
+  assert.equal((await card.locator('.amount').textContent()).trim(), '1\u00a0490\u00a0Kč');
+  for (const text of [
+    'za noc',
+    'Praha 4, Praha, 5,7 km od centra, 3 hvězdičky',
+    'Velmi dobré 1 201 hodnocení',
+    'Dvoulůžkový pokoj, Bezplatné zrušení',
+    'Skrýt',
+  ]) {
+    assert.equal(await card.getByText(text, { exact: true }).isVisible(), true, text);
+  }
+  assert.equal(await cardFor(2).isVisible(), false);
+  assert.equal(await cardFor(3).isVisible(), false);
+  assert.equal(await cardFor(6).getByText('Zbývají').isVisible(), false);
+  assert.equal(await page.getByText('2 výsledky skryty. Zobrazit').isVisible(), true);
+  assert.equal(await page.getByRole('button', { name: 'Alespoň 20 hodnocení' }).isVisible(), true);
+  const popup = await browser.newPage();
+  await popup.goto(worker.url().replace('background.js', 'popup.html'));
+  assert.equal(await popup.getByLabel('Skrýt reklamy').isChecked(), true);
+  assert.match(
+    await popup.getByRole('link', { name: 'Vienna' }).getAttribute('href'),
+    /searchresults\.cs\.html/,
+  );
+});
+
+test('a new city on the Czech site keeps the filters', async () => {
+  await openResults(filtered.replace('.html', '.cs.html'));
+  await waitForRules(2);
+  await openResults(salzburg.replace('.html', '.cs.html'));
+  assert.equal(new URL(page.url()).searchParams.get('nflt'), 'fc=2');
+});
+
+test('cards look different before dates are chosen and still open the dates', async () => {
+  await openResults(`${site}/searchresults.html?ss=Prague`);
+  assert.equal(await cardFor(1).locator('.amount').count(), 0);
+  await cardFor(1).locator('.primary').click();
+  assert.equal(await page.title(), 'Dates opened');
+});
+
+test('the header, search box and filter bar take the calm look', async () => {
+  await openResults();
+  const blueParts = () =>
+    page.evaluate(
+      () =>
+        [...document.querySelectorAll('.blue, .search, .search button')].filter((part) =>
+          ['rgb(0, 59, 149)', 'rgb(0, 108, 228)', 'rgb(255, 183, 0)'].includes(
+            getComputedStyle(part).backgroundColor,
+          ),
+        ).length,
+    );
+  await page.waitForTimeout(700);
+  assert.equal(await blueParts(), 0);
+  assert.equal(await page.getByText('List your property').isVisible(), false);
+  await page.getByRole('button', { name: 'Free cancellation', exact: true }).click();
+  await page.waitForURL(/nflt=fc%3D2/);
+  await page.locator('.chip[aria-pressed="true"]', { hasText: 'Free cancellation' }).waitFor();
+});
+
+test('turning the calm look off brings the original page back', async () => {
+  await openResults();
+  await worker.evaluate(() => chrome.storage.local.set({ settings: { calmLook: false } }));
+  await cardFor(1).getByText('Preferred').waitFor();
+  assert.equal(await cardFor(1).getByText('1,490 Kč per night').isVisible(), true);
+  assert.equal(await page.getByText('Home > Prague').isVisible(), true);
 });
 
 test('hidden and shortlisted hotels are remembered', async () => {
@@ -108,16 +187,23 @@ test('hotels added while scrolling get the same treatment', async () => {
     document.querySelector('#list').append(more);
   });
   await cardFor(45).scrollIntoViewIfNeeded();
-  await cardFor(45).locator('.calm-per-night').waitFor({ state: 'attached' });
+  await cardFor(45).locator('.amount').waitFor();
 });
 
-test('controls come back when the site redraws a card', async () => {
+test('a card the site replaces is redrawn, and focus survives pressing a button', async () => {
   await openResults();
-  await cardFor(1)
-    .locator('.calm-controls')
-    .evaluate((row) => row.remove());
-  await cardFor(1).locator('.calm-controls').waitFor({ state: 'attached' });
-  assert.equal(await cardFor(1).locator('.calm-controls').count(), 1);
+  await cardFor(1).evaluate((card) => {
+    const copy = card.cloneNode(true);
+    card.replaceWith(copy);
+  });
+  const shortlist = cardFor(1).locator('[data-action="shortlist"]');
+  await shortlist.focus();
+  await page.keyboard.press('Enter');
+  await cardFor(1).getByText('Shortlisted').waitFor();
+  assert.equal(
+    await shortlist.evaluate((button) => button.getRootNode().activeElement === button),
+    true,
+  );
 });
 
 test('a hotel link opens in a new tab and an in-page jump does not', async () => {

@@ -1,28 +1,18 @@
 import type { Settings } from '../../shared/settings.ts';
+import { replaceKeepingFocus, shadowOf } from '../../shared/shadow.ts';
 import { selectors } from '../../shared/site.ts';
 import type { HotelMemory } from '../memory/hotelMemory.ts';
-import { createControls, updatePill } from './cardControls.ts';
-import {
-  type CardFacts,
-  findPressureMessages,
-  findTitleLink,
-  readCard,
-  readSlug,
-} from './cardReader.ts';
+import { readDetails } from './cardDetails.ts';
+import { type CardFacts, findPressureMessages, findTitleLink, readCard } from './cardReader.ts';
+import { updatePill } from './hiddenPill.ts';
+import { createControlsRow, createHotelCard, type HotelCard } from './hotelCard.ts';
 import { countNights } from './prices.ts';
 
-type CardState = {
-  link: Element;
-  address: string;
-  facts: CardFacts;
-  signature: string;
-  controls: Element | null;
-};
+type CardState = { link: Element; address: string; facts: CardFacts; signature: string };
 
 export type ResultsContext = {
   settings: Settings;
   memory: HotelMemory;
-  canAddControls: boolean;
   watchCard: (card: Element) => void;
 };
 
@@ -45,51 +35,70 @@ export function watchNearbyCards(onArrival: () => void): (card: Element) => void
   return (card) => observer.observe(card);
 }
 
-function isCurrent({ link, address, facts }: CardState): boolean {
-  return link.isConnected && link.getAttribute('href') === address && facts.priceText !== '';
-}
+const priceOf = (card: Element) => card.querySelector(selectors.price)?.textContent ?? '';
 
 function stateFor(card: Element): CardState | null {
   const known = cardStates.get(card);
-  if (known && isCurrent(known)) return known;
+  const isSameLink = known?.link.isConnected && known.link.getAttribute('href') === known.address;
+  if (known && isSameLink && known.facts.priceText === priceOf(card)) return known;
   const link = findTitleLink(card);
   const address = link?.getAttribute('href') ?? '';
-  const slug = readSlug(address);
-  if (!link || !slug) return null;
-  for (const element of findPressureMessages(card)) element.setAttribute('data-calm-pressure', '');
-  const facts = readCard(card, slug);
-  const state = { link, address, facts, signature: '', controls: known?.controls ?? null };
+  const facts = readCard(card, address);
+  if (!link || !facts) return null;
+  const state = { link, address, facts, signature: '' };
   cardStates.set(card, state);
   return state;
 }
 
-export function isCardHidden(facts: CardFacts, settings: Settings, hidden: Set<string>): boolean {
+function isCardHidden(facts: CardFacts, settings: Settings, hidden: Set<string>): boolean {
   if (hidden.has(facts.slug)) return true;
   if (settings.hideAds && facts.isAd) return true;
   return facts.reviewCount !== null && facts.reviewCount < settings.minimumReviews;
 }
 
-function updateControls(card: Element, state: CardState, memory: HotelMemory, nights: number) {
-  const { slug, priceText } = state.facts;
-  const signature = [
-    slug,
-    priceText,
+function openDates(card: Element) {
+  card.querySelector<HTMLElement>(selectors.callToAction)?.click();
+}
+
+function draw(card: Element, state: CardState, context: ResultsContext, nights: number) {
+  const { settings, memory } = context;
+  const pressureMessages = findPressureMessages(card);
+  for (const found of pressureMessages) found.setAttribute('data-calm-pressure', '');
+  const hotel: HotelCard = {
+    facts: state.facts,
+    details: readDetails(card),
+    memory,
     nights,
+    pressure: settings.hidePressure ? '' : (pressureMessages[0]?.textContent?.trim() ?? ''),
+    openDates: () => openDates(card),
+  };
+  const root = shadowOf(card);
+  if (settings.calmLook && hotel.details.imageAddress) {
+    replaceKeepingFocus(root, createHotelCard(hotel));
+  } else {
+    replaceKeepingFocus(root, document.createElement('slot'), createControlsRow(hotel));
+  }
+}
+
+function updateCard(card: Element, state: CardState, context: ResultsContext, nights: number) {
+  const { settings, memory } = context;
+  const { slug } = state.facts;
+  const signature = [
+    nights,
+    settings.calmLook,
+    settings.hidePressure,
     memory.viewed.get(slug),
     memory.hidden.has(slug),
     memory.shortlist.has(slug),
   ].join('|');
-  if (signature === state.signature && state.controls?.parentNode === card) return false;
-  const controls = createControls(state.facts, memory, nights);
-  if (state.controls?.parentNode === card) state.controls.replaceWith(controls);
-  else card.append(controls);
-  state.controls = controls;
+  if (signature === state.signature) return false;
+  draw(card, state, context, nights);
   state.signature = signature;
   return true;
 }
 
 export function updateResults(context: ResultsContext, hasTimeLeft: () => boolean): boolean {
-  const { settings, memory, canAddControls, watchCard } = context;
+  const { settings, memory, watchCard } = context;
   const nights = countNights(new URL(location.href));
   let hiddenCount = 0;
   let updatedCount = 0;
@@ -107,8 +116,7 @@ export function updateResults(context: ResultsContext, hasTimeLeft: () => boolea
     if (card.hasAttribute('data-calm-hidden') !== isHidden) {
       card.toggleAttribute('data-calm-hidden', isHidden);
     }
-    const needsControls = canAddControls && nearbyCards.has(card);
-    if (needsControls && updateControls(card, state, memory, nights)) updatedCount += 1;
+    if (nearbyCards.has(card) && updateCard(card, state, context, nights)) updatedCount += 1;
   }
   updatePill(hiddenCount);
   return true;

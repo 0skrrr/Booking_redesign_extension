@@ -6,6 +6,7 @@ const longestPressureText = 80;
 export type CardFacts = {
   slug: string;
   name: string;
+  address: string;
   isAd: boolean;
   reviewCount: number | null;
   priceText: string;
@@ -14,16 +15,15 @@ export type CardFacts = {
 export const findTitleLink = (card: Element) =>
   card.querySelector<HTMLAnchorElement>(selectors.titleLink);
 
-export function readSlug(address: string): string | null {
+export function readCard(card: Element, address: string): CardFacts | null {
   const url = parseUrl(address);
-  return url && hotelSlug(url);
-}
-
-export function readCard(card: Element, slug: string): CardFacts {
+  const slug = url && hotelSlug(url);
+  if (!slug) return null;
   const textOf = (selector: string) => card.querySelector(selector)?.textContent ?? '';
   return {
     slug,
     name: textOf(selectors.title).trim() || slug,
+    address: url.href,
     isAd: adDisclosure.test(card.textContent ?? ''),
     reviewCount: parseReviewCount(textOf(selectors.reviewScore)),
     priceText: textOf(selectors.price),

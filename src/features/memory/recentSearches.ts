@@ -30,15 +30,17 @@ export function readRecentSearch(url: URL): RecentSearch | null {
     place,
     checkin: url.searchParams.get('checkin') ?? '',
     checkout: url.searchParams.get('checkout') ?? '',
-    address: `${siteOrigin}/searchresults.html?${query}`,
+    address: `${siteOrigin}${url.pathname}?${query}`,
   };
 }
+
+const resultsAddress = /^https:\/\/www\.booking\.com\/searchresults(?:\.[a-z-]+)?\.html\?/;
 
 const isRecentSearch = (value: unknown): value is RecentSearch => {
   if (typeof value !== 'object' || value === null) return false;
   const { place, checkin, checkout, address } = value as Record<string, unknown>;
   const areStrings = [place, checkin, checkout, address].every((text) => typeof text === 'string');
-  return areStrings && String(address).startsWith(`${siteOrigin}/searchresults.html?`);
+  return areStrings && resultsAddress.test(String(address));
 };
 
 export function parseRecentSearches(stored: unknown): RecentSearch[] {

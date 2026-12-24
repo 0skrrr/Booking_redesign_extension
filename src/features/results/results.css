@@ -2,79 +2,42 @@
   opacity: 0.55;
 }
 
-:root:not([data-calm-off~="calmLook"]) {
-  --bui_color_brand_primary_background: #0b5d63 !important;
-  --bui_color_action_background: #0b5d63 !important;
-  --bui_color_action_background_dynamic: #0b5d63 !important;
-  --bui_color_action_foreground: #0b5d63 !important;
-  --bui_color_action_border: #0b5d63 !important;
-  --bui_color_accent_background: #c3ccd2 !important;
-  --bui_color_accent_border: #c3ccd2 !important;
+:root:not([data-calm-off~="calmLook"]) [data-testid="web-shell-header-mfe"],
+:root:not([data-calm-off~="calmLook"]) [data-calm-colour="brand"] {
+  background-color: #0b5d63 !important;
+  border-color: #0b5d63 !important;
 }
 
-[data-testid="property-card"],
-[data-testid="property-list-map-card"] {
-  position: relative;
-  padding-bottom: 56px !important;
+:root:not([data-calm-off~="calmLook"]) [data-testid="web-shell-header-mfe"] :is(div, header, nav) {
+  background-color: transparent !important;
 }
 
-:root:not([data-calm-off~="calmLook"]) [data-testid="property-card"],
-:root:not([data-calm-off~="calmLook"]) [data-testid="property-card-container"] {
-  border-color: transparent !important;
+:root:not([data-calm-off~="calmLook"]) [data-calm-colour="accent"] {
+  background-color: #c3ccd2 !important;
+  border-color: #c3ccd2 !important;
+}
+
+:root:not([data-calm-off~="calmLook"])
+  :is([data-testid="property-card"], [data-testid="property-list-map-card"]) {
+  border: 0 !important;
+  border-top: 1px solid #dfe5e8 !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
 }
 
 :root:not([data-calm-off~="calmLook"]) [data-testid="property-card"] {
-  border-radius: 0 !important;
-  border-top: 1px solid #dfe5e8 !important;
+  padding: 0 !important;
 }
 
 :root:not([data-calm-off~="calmLook"])
   :is(
-    [data-testid="preferred-badge"],
-    [data-testid="genius-badge"],
-    [data-testid="guest-favourite-badge"],
-    [data-testid="property-card-deal"],
+    [data-testid="header-xpb"],
+    [data-testid="header-custom-action-button"],
     [data-testid="promotional-banner-container"]
   ),
 :root:not([data-calm-off~="hidePressure"]) [data-calm-pressure],
 :root:not([data-calm-reveal]) [data-calm-hidden] {
   display: none !important;
-}
-
-.calm-controls {
-  position: absolute;
-  inset: auto 16px 6px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0 6px;
-  color: #14202b;
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.calm-viewed {
-  margin-right: auto;
-  color: #0b5d63;
-  font-weight: 500;
-}
-
-.calm-per-night {
-  padding-right: 10px;
-  font-weight: 700;
-}
-
-.calm-button {
-  min-height: 44px;
-  padding: 0 10px;
-  border: 0;
-  background: transparent;
-  color: #0b5d63;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .calm-pill {
@@ -95,7 +58,6 @@
   cursor: pointer;
 }
 
-.calm-button:focus-visible,
 .calm-pill:focus-visible {
   outline: 3px solid #0b5d63;
   outline-offset: 2px;

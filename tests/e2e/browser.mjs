@@ -4,7 +4,7 @@ import { createServer } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { hotelPage, resultsPage } from './fixturePage.mjs';
+import { hotelPage, photo, resultsPage } from './fixturePage.mjs';
 
 export const site = 'https://www.booking.com';
 
@@ -21,11 +21,16 @@ function createCertificate() {
 
 export async function startSite(cardCount) {
   const requests = [];
-  const results = resultsPage(cardCount);
+  const pageFor = (url) => {
+    if (!url.startsWith('/searchresults')) return hotelPage;
+    const language = url.startsWith('/searchresults.cs.') ? 'cs' : 'en';
+    return resultsPage(cardCount, url.includes('checkin='), language);
+  };
   const server = createServer(createCertificate(), (request, response) => {
     requests.push(request.url);
-    response.setHeader('content-type', 'text/html');
-    response.end(request.url.startsWith('/searchresults') ? results : hotelPage);
+    const isPhoto = request.url === '/photo.svg';
+    response.setHeader('content-type', isPhoto ? 'image/svg+xml' : 'text/html');
+    response.end(isPhoto ? photo : pageFor(request.url));
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   return { requests, port: server.address().port, stop: () => server.close() };

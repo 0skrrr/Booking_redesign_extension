@@ -15,6 +15,7 @@ test('the total is divided and keeps its currency', () => {
   assert.equal(pricePerNight('€ 1.234,50', 2, 'de'), '€ 617');
   assert.equal(pricePerNight('CZK\u00a011,212', 4, 'en'), 'CZK\u00a02,803');
   assert.equal(pricePerNight('10\u00a0091 Kč', 1, 'en'), '10,091 Kč');
+  assert.equal(pricePerNight('12\u00a0980\u00a0Kč', 2, 'cs'), '6\u00a0490\u00a0Kč');
 });
 
 test('no price is shown without an amount or dates', () => {
@@ -26,6 +27,7 @@ test('review counts are read from the score text', () => {
   assert.equal(parseReviewCount('Scored 8.28.2Very good5,996 reviews'), 5996);
   assert.equal(parseReviewCount('Scored 1010Exceptional 2 reviews'), 2);
   assert.equal(parseReviewCount('8,2 5 996 hodnocení'), 5996);
+  assert.equal(parseReviewCount('Skóre 8,28,2Velmi dobré1\u00a0201\u00a0hodnocení'), 1201);
 });
 
 test('a score without a review count stays unknown', () => {

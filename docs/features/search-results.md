@@ -1,14 +1,20 @@
 # Search results
 
-The extension restyles hotel cards, adds a row of controls and hides what the settings ask for.
+With the calm look on, the extension draws its own hotel cards and hides what the settings ask for. See `calm-look.md` for the header and filter buttons.
+
+## How a card is drawn
+
+Each site card gets a shadow root holding our card. The site's own content stays in the page but is not shown, so the site's code keeps working. Card text is copied as plain text, never as HTML.
+
+With the calm look off, or when a card has no image, the shadow root shows the site's card with a small row of controls below it. **Select dates** presses the site's own button.
 
 ## How the page is recognised
 
 All knowledge of the site lives in `src/shared/site.ts`: the `data-testid` names, address shapes and English phrases. The site's CSS class names are scrambled, so they are never used. If the site changes, start there.
 
-Checked on the live site on 24 December 2026: the `data-testid` names, the `nflt` and `order` address parts, and the texts. **Not checked:** the `--bui_*` colour variables in `results.css`, the exact nesting of a card, and the structure of the sign-in popup. If a colour variable is wrong the site keeps its own colour.
+Checked on the live site on 24 December 2026: the `data-testid` names, the `nflt` and `order` address parts, and the texts. **Not checked:** the exact nesting of a card and the structure of the sign-in popup.
 
-Ads and pressure messages are recognised by English wording only.
+Ads, perks and pressure messages are recognised by English and Czech wording. The Czech wordings are likely variants that have not been compared with the live Czech site. See `languages.md`.
 
 ## Hiding
 
@@ -18,10 +24,9 @@ A card is hidden when the user hid it, when it is an ad, or when it has fewer re
 
 - The style sheet is applied by the browser before the page is drawn.
 - Work happens in idle time, in slices of about 5 ms.
-- Controls are created only for cards within 800 px of the screen, after the page has loaded. Loading first also avoids disturbing the site's own start-up code.
-- Space for the controls is reserved in CSS, so adding them does not move the page.
+- Cards are drawn only for cards within 800 px of the screen, after the page has loaded. Loading first also avoids disturbing the site's own start-up code.
 - Each card is read once and remembered until its link changes.
-- `Intl` formatters are slow to create, so each is created once, on first use.
+- `Intl` formatters are slow to create, so each is created once, in an idle slice of its own, before the first card is drawn. The first one costs about 50 ms on a processor slowed four times.
 
 ## Limits
 

@@ -10,21 +10,15 @@ import {
   type RecentSearch,
   recentSearchesKey,
 } from '../features/memory/recentSearches.ts';
-import { countMessage, message } from '../shared/messages.ts';
-import { parseSettings, type Settings, settingsKey, toggleNames } from '../shared/settings.ts';
-
-type Child = Node | string;
-
-function element<Tag extends keyof HTMLElementTagNameMap>(
-  tag: Tag,
-  properties: Partial<HTMLElementTagNameMap[Tag]> = {},
-  ...children: Child[]
-) {
-  const created = document.createElement(tag);
-  Object.assign(created, properties);
-  created.append(...children);
-  return created;
-}
+import { type Child, element } from '../shared/dom.ts';
+import { countMessage, localeTag, message, toLanguage, useLanguage } from '../shared/messages.ts';
+import {
+  languageKey,
+  parseSettings,
+  type Settings,
+  settingsKey,
+  toggleNames,
+} from '../shared/settings.ts';
 
 const row = (...children: Child[]) => element('div', { className: 'row' }, ...children);
 const link = (href: string, text: string) => element('a', { href, target: '_blank' }, text);
@@ -78,7 +72,10 @@ function formatDates({ checkin, checkout }: RecentSearch): string {
   const dates = [checkin, checkout].map((date) => new Date(`${date}T00:00`));
   const [from, to] = dates;
   if (!from || !to || dates.some((date) => Number.isNaN(date.getTime()))) return '';
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).formatRange(from, to);
+  return new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'short' }).formatRange(
+    from,
+    to,
+  );
 }
 
 function recentSection(searches: RecentSearch[]): Child[] {
@@ -91,6 +88,9 @@ function recentSection(searches: RecentSearch[]): Child[] {
 
 async function render() {
   const stored = await chrome.storage.local.get(null);
+  const language = toLanguage(stored[languageKey] ?? navigator.language);
+  useLanguage(language);
+  document.documentElement.lang = language;
   document.title = message('app.name');
   document
     .querySelector('main')

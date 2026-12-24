@@ -1,4 +1,7 @@
+export const languageKey = 'language';
 export const settingsKey = 'settings';
+
+export const usualMinimumReviews = 20;
 
 export const defaultSettings = {
   calmLook: true,
@@ -7,7 +10,7 @@ export const defaultSettings = {
   hideAds: true,
   hidePressure: true,
   closeSignInPopup: true,
-  minimumReviews: 20,
+  minimumReviews: usualMinimumReviews,
 };
 
 export type Settings = typeof defaultSettings;

@@ -10,4 +10,4 @@
 - CSS alone cannot keep filters or remember hotels.
 - A UI framework or schema library would outweigh the rest of the extension. Stored values are checked by small parsers.
 
-**Consequences.** Fixes depend on the site's `data-testid` names. Text lives in `locales/en.json` and is bundled, because Chrome's own translation folder would need a second copy. Whether the terms allow restyling is not settled and should be reviewed before a public release.
+**Consequences.** Fixes depend on the site's `data-testid` names. Texts live in `locales/` and are bundled, so they can follow the page's language. Chrome's own translations can only follow the browser's. Whether the terms allow restyling is not settled and should be reviewed before a public release.

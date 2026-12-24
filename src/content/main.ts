@@ -1,3 +1,4 @@
+import { markSiteColours } from '../features/calm-look/siteColours.ts';
 import { parseHotelMemory, rememberView } from '../features/memory/hotelMemory.ts';
 import {
   addRecentSearch,
@@ -6,7 +7,9 @@ import {
   recentSearchesKey,
 } from '../features/memory/recentSearches.ts';
 import { openHotelsInNewTabs } from '../features/new-tabs/newTabs.ts';
-import { updatePill } from '../features/results/cardControls.ts';
+import { updateQuickFilters } from '../features/quick-filters/quickFilters.ts';
+import { updatePill } from '../features/results/hiddenPill.ts';
+import { priceFormatter } from '../features/results/prices.ts';
 import { updateResults, watchNearbyCards } from '../features/results/resultsPage.ts';
 import {
   nextSearchStep,
@@ -16,7 +19,14 @@ import {
   withSavedSearch,
 } from '../features/saved-filters/searchUrl.ts';
 import { closeSignInPopup } from '../features/sign-in-popup/closeSignInPopup.ts';
-import { defaultSettings, parseSettings, settingsKey, toggleNames } from '../shared/settings.ts';
+import { messageFormatters, toLanguage, useLanguage } from '../shared/messages.ts';
+import {
+  defaultSettings,
+  languageKey,
+  parseSettings,
+  settingsKey,
+  toggleNames,
+} from '../shared/settings.ts';
 import { hotelSlug, isResultsPage } from '../shared/site.ts';
 
 const idleTimeout = 500;
@@ -26,7 +36,8 @@ const page = {
   stored: {} as Record<string, unknown>,
   memory: parseHotelMemory({}),
   previousSearch: null as URL | null,
-  canAddControls: false,
+  preparations: [() => priceFormatter(document.documentElement.lang), ...messageFormatters],
+  areColoursMarked: false,
   isUpdateScheduled: false,
   watchCard: watchNearbyCards(() => scheduleUpdate()),
 };
@@ -38,15 +49,29 @@ function readStored() {
   document.documentElement.setAttribute('data-calm-off', disabled);
 }
 
+function nextPreparation(): (() => unknown) | undefined {
+  if (page.areColoursMarked) return page.preparations.shift();
+  page.areColoursMarked = true;
+  return markSiteColours;
+}
+
+function updateResultsPage() {
+  const prepare = nextPreparation();
+  if (prepare) {
+    prepare();
+    scheduleUpdate();
+    return;
+  }
+  updateQuickFilters(page.settings);
+  const deadline = performance.now() + millisecondsPerUpdate;
+  if (!updateResults(page, () => performance.now() < deadline)) scheduleUpdate();
+}
+
 function update() {
   page.isUpdateScheduled = false;
   if (page.settings.closeSignInPopup) closeSignInPopup();
-  if (!isResultsPage(new URL(location.href))) {
-    updatePill(0);
-    return;
-  }
-  const deadline = performance.now() + millisecondsPerUpdate;
-  if (!updateResults(page, () => performance.now() < deadline)) scheduleUpdate();
+  if (isResultsPage(new URL(location.href))) updateResultsPage();
+  else updatePill(0);
 }
 
 function scheduleUpdate() {
@@ -81,7 +106,7 @@ function handleAddress() {
   const slug = hotelSlug(url);
   if (slug) void rememberView(slug);
   if (isResultsPage(url)) handleSearch(url);
-  scheduleUpdate();
+  refreshColours();
 }
 
 function watchPage() {
@@ -89,8 +114,8 @@ function watchPage() {
   scheduleUpdate();
 }
 
-function allowControls() {
-  page.canAddControls = true;
+function refreshColours() {
+  page.areColoursMarked = false;
   scheduleUpdate();
 }
 
@@ -114,17 +139,24 @@ function watchAddress() {
   });
 }
 
+function followPageLanguage() {
+  const language = toLanguage(document.documentElement.lang);
+  useLanguage(language);
+  if (page.stored[languageKey] === language) return;
+  void chrome.storage.local.set({ [languageKey]: language });
+}
+
 async function start() {
   openHotelsInNewTabs(() => page.settings.openInNewTab);
   page.stored = await chrome.storage.local.get(null);
+  followPageLanguage();
   readStored();
   watchStorage();
   handleAddress();
   watchAddress();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchPage);
   else watchPage();
-  if (document.readyState === 'complete') allowControls();
-  else window.addEventListener('load', allowControls);
+  window.addEventListener('load', refreshColours);
 }
 
 void start();

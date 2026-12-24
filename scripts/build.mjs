@@ -16,6 +16,7 @@ await build({
   bundle: true,
   minify: true,
   format: 'iife',
+  loader: { '.css': 'text' },
   target: 'chrome120',
   outdir: outputFolder,
 });
@@ -25,12 +26,22 @@ await cp('src/popup/popup.html', `${outputFolder}/popup.html`);
 await cp('src/popup/popup.css', `${outputFolder}/popup.css`);
 
 const manifest = await readJson('src/manifest.json');
-const messages = await readJson('locales/en.json');
+const languages = ['en', 'cs'];
+for (const language of languages) {
+  const texts = await readJson(`locales/${language}.json`);
+  const names = {
+    appName: { message: texts['app.name'] },
+    appDescription: { message: texts['app.description'] },
+  };
+  await mkdir(`${outputFolder}/_locales/${language}`, { recursive: true });
+  await writeFile(
+    `${outputFolder}/_locales/${language}/messages.json`,
+    JSON.stringify(names, null, 2),
+  );
+}
 const { version } = await readJson('package.json');
 const finished = {
   ...manifest,
-  name: messages[manifest.name],
-  description: messages[manifest.description],
   version,
 };
 await writeFile(`${outputFolder}/manifest.json`, JSON.stringify(finished, null, 2));
