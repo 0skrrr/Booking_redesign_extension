@@ -17,7 +17,7 @@ import { isolateList } from '../features/page/isolateList.ts';
 import { updateReturnButton } from '../features/page/returnButton.ts';
 import { updatePill } from '../features/results/hiddenPill.ts';
 import { priceFormatter } from '../features/results/prices.ts';
-import { updateResults, watchNearbyCards } from '../features/results/resultsPage.ts';
+import { isMapOpen, updateResults, watchNearbyCards } from '../features/results/resultsPage.ts';
 import {
   nextSearchStep,
   parseSavedSearch,
@@ -83,7 +83,8 @@ const pageContext = (): PageContext => ({
 function updateLayout(): boolean {
   page.isCalm = wantsCalmPage() && (isolateList() || !page.hasWaitedForList);
   if (!page.isCalm) hideCalmPage();
-  updateReturnButton(page.prefersOriginal && page.settings.calmLook, () => preferOriginal(false));
+  const canReturn = page.prefersOriginal && page.settings.calmLook && !isMapOpen();
+  updateReturnButton(canReturn, () => preferOriginal(false));
   return true;
 }
 

@@ -14,6 +14,8 @@ These always stay visible:
 
 Positions are measured before anything is changed. Measuring afterwards forces the browser to lay out the page twice.
 
+Until the list is found, the header, search box, breadcrumbs and filters are hidden by their names, to avoid a flash of the original page.
+
 ## When it cannot work
 
 If no list appears within four seconds of loading, for example when nothing was found, the original page is shown. **Original page** in the side column shows it for as long as the tab stays on that page. The setting **Calmer look** turns the calm page off for good.

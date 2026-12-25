@@ -22,6 +22,7 @@ function findMoreButton(part: Element): Element | undefined {
 
 function belongsOutside(part: Element): boolean {
   if (part.parentElement !== document.body) return true;
+  if (part.matches(selectors.header) || part.querySelector(selectors.header)) return true;
   const isRendered = part.getBoundingClientRect().height > 0;
   return isRendered && getComputedStyle(part).position !== 'fixed';
 }

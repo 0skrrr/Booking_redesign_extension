@@ -1,3 +1,4 @@
+import { mapOverlay, mapStyles } from './fixtureMap.mjs';
 import { texts } from './fixtureTexts.mjs';
 
 const styles = `
@@ -61,8 +62,13 @@ const filterItem = (filter, label) =>
 
 const script = `
   function openMap() {
-    document.querySelector('#portal').innerHTML =
-      '<div role="dialog" style="position:fixed;inset:40px;z-index:100;background:#fff">Map</div>';
+    const map = document.querySelector('#map').content.cloneNode(true);
+    document.querySelector('#portal').append(map);
+    history.pushState({}, '', location.pathname + location.search + '#map_opened');
+  }
+  function closeMap() {
+    document.querySelector('#portal').replaceChildren();
+    history.pushState({}, '', location.pathname + location.search);
   }
   function loadMore() {
     document.querySelector('#list').append(document.querySelector('#more').content.cloneNode(true));
@@ -81,8 +87,14 @@ export function resultsPage(count, isDated, language = 'en') {
   const text = texts[language];
   const cards = (first, total) =>
     Array.from({ length: total }, (_, index) => card(first + index, isDated, text)).join('');
+  const filters = `<div data-testid="filters-sidebar"><h3>${text.filterBy}</h3>
+        <div data-filters-group="popular"><h3>${text.popular}</h3>
+        ${filterItem('fc=2', text.freeCancellation)}${filterItem('review_score=80', text.goodScore)}
+        ${filterItem('hotelfacility=2', text.parking)}${filterItem('ht_id=204', text.hotels)}</div>
+        <div data-filters-group="di"><h3>${text.neighbourhood}</h3>${filterItem('di=2308', `${text.city} 1`)}</div>
+    </div>`;
   return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><title>Results</title>
-    <style>${styles}</style><script>${script}</script></head><body>
+    <style>${styles}${mapStyles}</style><script>${script}</script></head><body>
     <div data-testid="web-shell-header-mfe"><header class="blue"><div class="blue wide" style="padding:16px">
       Site name <button data-testid="header-currency-picker-trigger">CZK</button>
       <button data-testid="header-custom-action-button">${text.listProperty}</button>
@@ -95,17 +107,13 @@ export function resultsPage(count, isDated, language = 'en') {
       <div class="columns"><div class="side">
         <div data-testid="map-trigger-with-static-map"><img src="/photo.svg" alt="" width="240" height="120">
           <button onclick="openMap()">${text.showMap}</button></div>
-        <div data-testid="filters-sidebar"><h3>${text.filterBy}</h3>
-        <div data-filters-group="popular"><h3>${text.popular}</h3>
-        ${filterItem('fc=2', text.freeCancellation)}${filterItem('review_score=80', text.goodScore)}
-        ${filterItem('hotelfacility=2', text.parking)}${filterItem('ht_id=204', text.hotels)}</div>
-        <div data-filters-group="di"><h3>${text.neighbourhood}</h3>${filterItem('di=2308', `${text.city} 1`)}</div>
-        </div></div>
+        ${filters}</div>
       <div><h1>${text.found}</h1><div class="notice">${text.commission}</div>
         <div id="list">${cards(1, count)}</div>
         <div><button class="cta" onclick="loadMore()">${text.more}</button></div></div></div></div>
     <footer class="blue">${text.footer}</footer><div id="portal"></div>
     <div role="dialog">Cookie choices</div>
+    <template id="map">${mapOverlay(isDated, text, filters)}</template>
     <template id="more">${cards(count + 1, 20)}</template></body></html>`;
 }
 

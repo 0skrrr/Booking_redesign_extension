@@ -63,7 +63,8 @@ export function showCalmPage({ onSearch, searches }: PageContext) {
   shell ??= createShell();
   const { host, regions } = shell;
   if (!host.isConnected) document.documentElement.insertBefore(host, document.body);
-  document.documentElement.setAttribute(pageMark, '');
+  const isReady = document.querySelector('[data-calm-list]') !== null;
+  document.documentElement.setAttribute(pageMark, isReady ? 'ready' : 'waiting');
   const url = new URL(location.href);
   redraw(regions.search, url.search, () => createSearchForm(url, searches, onSearch));
 }

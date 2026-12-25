@@ -174,8 +174,8 @@ test('sorting, the map and more results still work', async () => {
   await page.getByRole('button', { name: 'Load more results' }).click();
   await cardFor(45).waitFor();
   await page.getByRole('button', { name: 'Open the map' }).click();
-  await page.locator('#portal [role="dialog"]').waitFor();
-  await page.evaluate(() => document.querySelector('#portal').replaceChildren());
+  await page.locator('.overlay').waitFor();
+  await page.getByRole('button', { name: 'Close map' }).click();
   await page.getByLabel('Sort by').selectOption({ label: 'Lowest price' });
   await page.waitForURL(/order=price/);
 });

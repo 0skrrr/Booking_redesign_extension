@@ -1,6 +1,7 @@
 import { visibleTexts } from '../../shared/dom.ts';
 import type { MessageKey } from '../../shared/messages.ts';
 import { adDisclosure, paidPlacement, perkTexts, selectors } from '../../shared/site.ts';
+import { labelledCount } from './prices.ts';
 
 export type CardDetails = {
   imageAddress: string;
@@ -31,6 +32,17 @@ export function summarizeReviews(texts: string[]): ReviewSummary {
   };
 }
 
+export function findReviewTexts(texts: string[]): string[] {
+  const start = texts.findIndex((text) => plainScore.test(text));
+  const end = texts.findIndex((text, index) => index > start && labelledCount.test(text));
+  return start >= 0 && end > start ? texts.slice(start, end + 1) : [];
+}
+
+function readReviews(card: Element): ReviewSummary {
+  const score = card.querySelector(selectors.reviewScore);
+  return summarizeReviews(score ? visibleTexts(score) : findReviewTexts(visibleTexts(card)));
+}
+
 function readPaidLabel(cardText: string): MessageKey | null {
   if (adDisclosure.test(cardText)) return 'results.card.ad';
   return paidPlacement.test(cardText) ? 'results.card.paidPlacement' : null;
@@ -44,7 +56,7 @@ export function readDetails(card: Element): CardDetails {
     place: firstText(selectors.address),
     distance: firstText(selectors.distance),
     starCount: card.querySelectorAll(selectors.star).length,
-    ...summarizeReviews(visibleTexts(card.querySelector(selectors.reviewScore))),
+    ...readReviews(card),
     room: firstText(selectors.room),
     perks: perkTexts.filter(({ pattern }) => pattern.test(cardText)).map(({ label }) => label),
     taxes: firstText(selectors.taxes),

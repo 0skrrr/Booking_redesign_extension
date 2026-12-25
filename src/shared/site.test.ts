@@ -12,6 +12,7 @@ test('pressure messages are recognised and room facts are not', () => {
 
 test('Czech pressure messages are recognised and room facts are not', () => {
   const pressure = [
+    'Za tuto cenu máme už jen 1.',
     'Zbývá už jen 1 pokoj za tuto cenu',
     'Zbývají poslední 3 pokoje na našich stránkách',
     'Poslední 2 pokoje za tuto cenu',

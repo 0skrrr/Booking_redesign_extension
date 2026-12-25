@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { countNights, parseReviewCount, pricePerNight } from './prices.ts';
+import {
+  countNights,
+  parseLabelledReviewCount,
+  parseReviewCount,
+  pricePerNight,
+} from './prices.ts';
 
 const stay = (checkin: string, checkout: string) =>
   new URL(`https://www.booking.com/searchresults.html?checkin=${checkin}&checkout=${checkout}`);
@@ -28,6 +33,12 @@ test('review counts are read from the score text', () => {
   assert.equal(parseReviewCount('Scored 1010Exceptional 2 reviews'), 2);
   assert.equal(parseReviewCount('8,2 5 996 hodnocení'), 5996);
   assert.equal(parseReviewCount('Skóre 8,28,2Velmi dobré1\u00a0201\u00a0hodnocení'), 1201);
+});
+
+test('review counts are found among the other texts of a map card', () => {
+  assert.equal(parseLabelledReviewCount(['2,5', 'Velmi špatné', '417 hodnocení']), 417);
+  assert.equal(parseLabelledReviewCount(['8.5', '· 2,713 reviews', '8.5 Location']), 2713);
+  assert.equal(parseLabelledReviewCount(['4,4 Lokalita', '1 noc, 2 dospělí']), null);
 });
 
 test('a score without a review count stays unknown', () => {

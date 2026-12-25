@@ -31,6 +31,6 @@ A card is hidden when the user hid it, when it is an ad, or when it has fewer re
 
 ## Limits
 
-- Map pins are not filtered. The link between a pin and a hotel is unknown.
+- Map pins are not filtered. See `map.md`.
 - When a price needs a sign-in, the price per night is based on that price. The site's own sign-in note stays visible.
 - The sign-in popup is closed by pressing its own close button, and only if the user has not just interacted with the page. Cookie choices are never touched.

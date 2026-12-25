@@ -3,9 +3,12 @@ export const siteOrigin = 'https://www.booking.com';
 const testId = (name: string) => `[data-testid="${name}"]`;
 
 export const selectors = {
+  header: testId('web-shell-header-mfe'),
   listCard: testId('property-card'),
-  card: `${testId('property-card')},${testId('property-list-map-card')}`,
+  mapCard: testId('property-list-map-card'),
   titleLink: `a${testId('title-link')}`,
+  hotelLink: 'a[href*="/hotel/"]',
+  heading: 'h2,h3,h4',
   title: testId('title'),
   reviewScore: testId('review-score'),
   price: testId('price-and-discounted-price'),

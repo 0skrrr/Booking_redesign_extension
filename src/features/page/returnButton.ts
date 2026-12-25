@@ -12,7 +12,7 @@ export function updateReturnButton(isNeeded: boolean, onPress: () => void) {
   if (button) return;
   button = element(
     'button',
-    { type: 'button', className: 'calm-pill calm-return' },
+    { type: 'button', className: 'calm-pill calm-left' },
     message('page.original.leave'),
   );
   button.addEventListener('click', onPress);

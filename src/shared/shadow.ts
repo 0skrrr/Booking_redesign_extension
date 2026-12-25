@@ -10,6 +10,14 @@ function sheetFor(styles: string): CSSStyleSheet {
   return sheet;
 }
 
+const possibleHosts = /^(?:ARTICLE|ASIDE|DIV|MAIN|SECTION|SPAN)$/;
+
+export function findShadowHost(part: Element): Element | null {
+  if (possibleHosts.test(part.tagName)) return part;
+  const [child, ...others] = part.children;
+  return child && !others.length && possibleHosts.test(child.tagName) ? child : null;
+}
+
 export function shadowOf(host: Element, ...styles: string[]): ShadowRoot {
   const known = roots.get(host);
   if (known) return known;

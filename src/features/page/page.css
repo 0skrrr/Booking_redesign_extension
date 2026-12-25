@@ -3,14 +3,14 @@
   background: #ffffff !important;
 }
 
-[data-calm-page]
+[data-calm-page="waiting"]
   :is(
     [data-testid="web-shell-header-mfe"],
     [data-testid="searchbox-layout-wide"],
     [data-testid="breadcrumbs"],
-    [data-testid="filters-sidebar"],
-    [data-calm-outside]
-  ):not([role="dialog"], :has([role="dialog"])) {
+    [data-testid="filters-sidebar"]
+  ):not([role="dialog"], :has([role="dialog"])),
+[data-calm-page] [data-calm-outside]:not([role="dialog"], :has([role="dialog"])) {
   display: none !important;
 }
 
@@ -42,6 +42,10 @@
   border-bottom: 1px solid #dfe5e8 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+}
+
+[data-calm-page] [data-testid="property-list-map-card"] {
+  text-decoration: none !important;
 }
 
 [data-calm-page] [data-calm-more] {

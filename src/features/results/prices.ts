@@ -42,3 +42,10 @@ export function parseReviewCount(scoreText: string): number | null {
   if (!match?.[1] || !hasScoreBefore) return null;
   return Number(match[1].replace(/\D/g, ''));
 }
+
+export const labelledCount = /(\d{1,3}(?:[.,\s]\d{3})+|\d+)\s*(?:hodnocení|reviews?)$/i;
+
+export function parseLabelledReviewCount(texts: string[]): number | null {
+  const count = texts.map((text) => labelledCount.exec(text)?.[1]).find(Boolean);
+  return count ? Number(count.replace(/\D/g, '')) : null;
+}

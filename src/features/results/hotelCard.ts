@@ -11,7 +11,7 @@ export type HotelCard = {
   memory: HotelMemory;
   nights: number;
   pressure: string;
-  openDates: () => void;
+  openDates: (() => void) | null;
 };
 
 const line = (className: string, text: string) => (text ? [element('p', { className }, text)] : []);
@@ -20,7 +20,11 @@ function actionButton(action: string, label: string, hotelName: string, onPress:
   const button = element('button', { type: 'button' }, label);
   button.dataset.action = action;
   button.setAttribute('aria-label', `${label}: ${hotelName}`);
-  button.addEventListener('click', onPress);
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    onPress();
+  });
   return button;
 }
 
@@ -50,6 +54,7 @@ export function viewedNote(slug: string, memory: HotelMemory): Child[] {
 function factsColumn({ facts, details, memory, pressure }: HotelCard) {
   const link = element('a', { href: facts.address, target: '_blank', rel: 'noopener' }, facts.name);
   link.dataset.action = 'open';
+  link.addEventListener('click', (event) => event.stopPropagation());
   const stars = details.starCount ? countMessage('results.card.stars', details.starCount) : '';
   const where = [details.place, details.distance, stars].filter(Boolean).join(', ');
   const reviews = element('p', {});
@@ -85,7 +90,7 @@ function priceLines({ facts, details, nights }: HotelCard): Child[] {
 
 function offerColumn(card: HotelCard) {
   const offer = element('div', { className: 'offer' }, ...priceLines(card));
-  if (!card.facts.priceText) {
+  if (!card.facts.priceText && card.openDates) {
     const label = message('results.card.selectDates');
     const dates = actionButton('dates', label, card.facts.name, card.openDates);
     dates.className = 'primary';
@@ -95,6 +100,9 @@ function offerColumn(card: HotelCard) {
   offer.append(element('div', { className: 'actions' }, ...buttons));
   return offer;
 }
+
+export const canDrawCard = ({ facts, details, nights }: HotelCard) =>
+  facts.hasTitle && details.imageAddress !== '' && (nights === 0 || facts.priceText !== '');
 
 export function createHotelCard(card: HotelCard) {
   const photo = element('img', { className: 'photo', alt: '', decoding: 'async' });

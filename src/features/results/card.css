@@ -7,6 +7,7 @@
 }
 
 .sizer {
+  flex: 1 1 100%;
   container-type: inline-size;
   width: 100%;
 }
@@ -96,6 +97,16 @@ h3 a:hover {
 
 @container (max-width: 420px) {
   .card {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 8px 14px;
+    padding: 14px 0;
+  }
+
+  .photo {
+    height: 104px;
+  }
+
+  h3 {
+    font-size: 18px;
   }
 }
