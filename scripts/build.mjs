@@ -25,6 +25,7 @@ const pageStyles = await Promise.all(
   ['page/page.css', 'results/results.css'].map((file) => readFile(`src/features/${file}`, 'utf8')),
 );
 await writeFile(`${outputFolder}/content.css`, pageStyles.join('\n'));
+await cp('LICENSE', `${outputFolder}/LICENSE`);
 await cp('src/popup/popup.html', `${outputFolder}/popup.html`);
 await cp('src/popup/popup.css', `${outputFolder}/popup.css`);
 

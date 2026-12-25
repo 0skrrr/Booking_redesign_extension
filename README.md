@@ -37,3 +37,7 @@ Everything it remembers stays in your browser. The extension sends no requests o
 ## Development
 
 See [docs/install.md](docs/install.md) for building and testing, [docs/features](docs/features) for how each part works, and [AGENTS.md](AGENTS.md) for the working rules.
+
+## Licence
+
+Calm Stays is open source under the [MIT licence](LICENSE).
