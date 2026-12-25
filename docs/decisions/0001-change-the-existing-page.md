@@ -10,4 +10,6 @@
 - CSS alone cannot keep filters or remember hotels.
 - A UI framework or schema library would outweigh the rest of the extension. Stored values are checked by small parsers.
 
+**Update for 0.3.0.** The page around the hotel list is now our own, but the list stays the site's. That gives the design freedom of a replacement while the site still loads the hotels.
+
 **Consequences.** Fixes depend on the site's `data-testid` names. Texts live in `locales/` and are bundled, so they can follow the page's language. Chrome's own translations can only follow the browser's. Whether the terms allow restyling is not settled and should be reviewed before a public release.

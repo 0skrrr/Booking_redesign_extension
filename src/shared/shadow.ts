@@ -1,27 +1,30 @@
-import styles from './shadow.css';
-
 const roots = new WeakMap<Element, ShadowRoot>();
-let sharedSheet: CSSStyleSheet | undefined;
+const sheets = new Map<string, CSSStyleSheet>();
 
-function createSheet(): CSSStyleSheet {
+function sheetFor(styles: string): CSSStyleSheet {
+  const known = sheets.get(styles);
+  if (known) return known;
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(styles);
+  sheets.set(styles, sheet);
   return sheet;
 }
 
-export function shadowOf(host: Element): ShadowRoot {
+export function shadowOf(host: Element, ...styles: string[]): ShadowRoot {
   const known = roots.get(host);
   if (known) return known;
-  sharedSheet ??= createSheet();
   const root = host.attachShadow({ mode: 'open' });
-  root.adoptedStyleSheets = [sharedSheet];
+  root.adoptedStyleSheets = styles.map(sheetFor);
   roots.set(host, root);
   return root;
 }
 
-export function replaceKeepingFocus(root: ShadowRoot, ...children: Node[]) {
-  const focused = root.activeElement?.getAttribute('data-action');
-  root.replaceChildren(...children);
+export function replaceKeepingFocus(container: ShadowRoot | Element, ...children: Node[]) {
+  const root = container.getRootNode() as ShadowRoot;
+  const active = root.activeElement;
+  const focused = active && container.contains(active) ? active.getAttribute('data-action') : null;
+  container.replaceChildren(...children);
   if (!focused) return;
-  root.querySelector<HTMLElement>(`[data-action="${focused}"]`)?.focus({ preventScroll: true });
+  const target = container.querySelector<HTMLElement>(`[data-action="${CSS.escape(focused)}"]`);
+  target?.focus({ preventScroll: true });
 }

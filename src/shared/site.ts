@@ -3,6 +3,7 @@ export const siteOrigin = 'https://www.booking.com';
 const testId = (name: string) => `[data-testid="${name}"]`;
 
 export const selectors = {
+  listCard: testId('property-card'),
   card: `${testId('property-card')},${testId('property-list-map-card')}`,
   titleLink: `a${testId('title-link')}`,
   title: testId('title'),
@@ -14,15 +15,12 @@ export const selectors = {
   room: testId('recommended-units'),
   taxes: testId('taxes-and-charges'),
   memberPrice: testId('genius-rate-sharing-sign-in-prompt'),
-  callToAction: testId('availability-cta-btn'),
-  breadcrumbs: testId('breadcrumbs'),
-  colouredParts: [
-    `${testId('searchbox-layout-wide')},${testId('searchbox-layout-wide')} *`,
-    `:has(> ${testId('searchbox-layout-wide')})`,
-    `${testId('map-trigger-with-static-map')} *`,
-  ].join(','),
+  mapTrigger: testId('map-trigger-with-static-map'),
+  filterGroup: '[data-filters-group]',
+  currency: testId('header-currency-picker-trigger'),
 };
 
+export const moreResults = /load more results|(?:načíst|zobrazit) další/i;
 export const adDisclosure = /\bpaid ad by\b|placen(?:á|ou|é) reklam|(?<!\p{L})reklama(?!\p{L})/iu;
 export const paidPlacement = /higher commission|vyšší proviz/i;
 export const perkTexts = [

@@ -1,7 +1,9 @@
+import baseStyles from '../../shared/base.css';
 import type { Settings } from '../../shared/settings.ts';
 import { replaceKeepingFocus, shadowOf } from '../../shared/shadow.ts';
 import { selectors } from '../../shared/site.ts';
 import type { HotelMemory } from '../memory/hotelMemory.ts';
+import cardStyles from './card.css';
 import { readDetails } from './cardDetails.ts';
 import { type CardFacts, findPressureMessages, findTitleLink, readCard } from './cardReader.ts';
 import { updatePill } from './hiddenPill.ts';
@@ -14,6 +16,7 @@ export type ResultsContext = {
   settings: Settings;
   memory: HotelMemory;
   watchCard: (card: Element) => void;
+  openDates: () => void;
 };
 
 const cardStates = new WeakMap<Element, CardState>();
@@ -56,10 +59,6 @@ function isCardHidden(facts: CardFacts, settings: Settings, hidden: Set<string>)
   return facts.reviewCount !== null && facts.reviewCount < settings.minimumReviews;
 }
 
-function openDates(card: Element) {
-  card.querySelector<HTMLElement>(selectors.callToAction)?.click();
-}
-
 function draw(card: Element, state: CardState, context: ResultsContext, nights: number) {
   const { settings, memory } = context;
   const pressureMessages = findPressureMessages(card);
@@ -70,9 +69,9 @@ function draw(card: Element, state: CardState, context: ResultsContext, nights: 
     memory,
     nights,
     pressure: settings.hidePressure ? '' : (pressureMessages[0]?.textContent?.trim() ?? ''),
-    openDates: () => openDates(card),
+    openDates: context.openDates,
   };
-  const root = shadowOf(card);
+  const root = shadowOf(card, baseStyles, cardStyles);
   if (settings.calmLook && hotel.details.imageAddress) {
     replaceKeepingFocus(root, createHotelCard(hotel));
   } else {

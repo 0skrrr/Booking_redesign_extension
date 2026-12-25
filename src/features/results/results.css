@@ -2,39 +2,6 @@
   opacity: 0.55;
 }
 
-:root:not([data-calm-off~="calmLook"]) [data-testid="web-shell-header-mfe"],
-:root:not([data-calm-off~="calmLook"]) [data-calm-colour="brand"] {
-  background-color: #0b5d63 !important;
-  border-color: #0b5d63 !important;
-}
-
-:root:not([data-calm-off~="calmLook"]) [data-testid="web-shell-header-mfe"] :is(div, header, nav) {
-  background-color: transparent !important;
-}
-
-:root:not([data-calm-off~="calmLook"]) [data-calm-colour="accent"] {
-  background-color: #c3ccd2 !important;
-  border-color: #c3ccd2 !important;
-}
-
-:root:not([data-calm-off~="calmLook"])
-  :is([data-testid="property-card"], [data-testid="property-list-map-card"]) {
-  border: 0 !important;
-  border-top: 1px solid #dfe5e8 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-
-:root:not([data-calm-off~="calmLook"]) [data-testid="property-card"] {
-  padding: 0 !important;
-}
-
-:root:not([data-calm-off~="calmLook"])
-  :is(
-    [data-testid="header-xpb"],
-    [data-testid="header-custom-action-button"],
-    [data-testid="promotional-banner-container"]
-  ),
 :root:not([data-calm-off~="hidePressure"]) [data-calm-pressure],
 :root:not([data-calm-reveal]) [data-calm-hidden] {
   display: none !important;
@@ -56,6 +23,11 @@
     sans-serif;
   box-shadow: 0 2px 8px rgb(20 32 43 / 30%);
   cursor: pointer;
+}
+
+.calm-return {
+  right: auto;
+  left: 20px;
 }
 
 .calm-pill:focus-visible {

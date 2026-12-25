@@ -1,0 +1,66 @@
+[data-calm-page] body {
+  margin: 0 !important;
+  background: #ffffff !important;
+}
+
+[data-calm-page]
+  :is(
+    [data-testid="web-shell-header-mfe"],
+    [data-testid="searchbox-layout-wide"],
+    [data-testid="breadcrumbs"],
+    [data-testid="filters-sidebar"],
+    [data-calm-outside]
+  ):not([role="dialog"], :has([role="dialog"])) {
+  display: none !important;
+}
+
+[data-calm-page] :is([data-calm-path], [data-calm-list]) {
+  display: block !important;
+  float: none !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+[data-calm-page] [data-calm-list] {
+  box-sizing: border-box !important;
+  max-width: 1244px !important;
+  margin: 0 auto !important;
+  padding: 0 380px 60px 32px !important;
+}
+
+[data-calm-page] [data-testid="property-card"] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 247px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid #dfe5e8 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-calm-page] [data-calm-more] {
+  min-height: 44px !important;
+  margin: 20px auto !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: #0b5d63 !important;
+  color: #ffffff !important;
+}
+
+@media (max-width: 1060px) {
+  [data-calm-page] [data-calm-list] {
+    padding: 0 32px 60px !important;
+  }
+}
+
+@media (max-width: 700px) {
+  [data-calm-page] [data-calm-list] {
+    padding: 0 16px 60px !important;
+  }
+}

@@ -7,4 +7,4 @@ The extension speaks English and Czech. On the site it follows the language of t
 - Chrome's own list of extensions reads its name and description from `_locales`, which the build generates from the same files.
 - Prices, distances and review counts are copied from the page. The price per night is formatted in the page's language.
 
-Wording used to recognise ads, perks and pressure messages is in `src/shared/site.ts`. A new language needs a locale file, an entry in `src/shared/messages.ts` and `scripts/build.mjs`, and its wordings there.
+Wording used to recognise ads, perks and pressure messages is in `src/shared/site.ts`, together with the wording of the site's "load more" button. A new language needs a locale file, an entry in `src/shared/messages.ts` and `scripts/build.mjs`, and its wordings there.

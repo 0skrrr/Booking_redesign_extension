@@ -24,7 +24,7 @@ export async function startSite(cardCount) {
   const pageFor = (url) => {
     if (!url.startsWith('/searchresults')) return hotelPage;
     const language = url.startsWith('/searchresults.cs.') ? 'cs' : 'en';
-    return resultsPage(cardCount, url.includes('checkin='), language);
+    return resultsPage(url.includes('empty=') ? 0 : cardCount, url.includes('checkin='), language);
   };
   const server = createServer(createCertificate(), (request, response) => {
     requests.push(request.url);

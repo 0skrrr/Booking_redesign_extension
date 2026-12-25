@@ -57,9 +57,16 @@ function card(number, isDated, text) {
 
 const filterItem = (filter, label) =>
   `<div data-filters-item="popular:${filter}"><label><input type="checkbox"
-    onchange="toggleFilter('${filter}')">${label}</label></div>`;
+    onchange="toggleFilter('${filter}')"><span>${label}</span><span>1,234</span></label></div>`;
 
 const script = `
+  function openMap() {
+    document.querySelector('#portal').innerHTML =
+      '<div role="dialog" style="position:fixed;inset:40px;z-index:100;background:#fff">Map</div>';
+  }
+  function loadMore() {
+    document.querySelector('#list').append(document.querySelector('#more').content.cloneNode(true));
+  }
   function toggleFilter(filter) {
     const url = new URL(location.href);
     const active = (url.searchParams.get('nflt') ?? '').split(';').filter(Boolean);
@@ -77,18 +84,28 @@ export function resultsPage(count, isDated, language = 'en') {
   return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><title>Results</title>
     <style>${styles}</style><script>${script}</script></head><body>
     <div data-testid="web-shell-header-mfe"><header class="blue"><div class="blue wide" style="padding:16px">
-      Site name <button data-testid="header-custom-action-button">${text.listProperty}</button>
+      Site name <button data-testid="header-currency-picker-trigger">CZK</button>
+      <button data-testid="header-custom-action-button">${text.listProperty}</button>
       <nav data-testid="header-xpb" style="padding-top:20px">${text.products}</nav></div></header></div>
     <div class="blue" style="height:40px"></div>
     <div class="wide">
       <div class="search" data-testid="searchbox-layout-wide"><div>${text.city}</div><div>${text.dates}</div><div>${text.guests}</div>
         <button>${text.search}</button></div>
       <nav data-testid="breadcrumbs">${text.home} &gt; ${text.city}</nav>
-      <div class="columns"><div data-testid="filters-sidebar"><h3>${text.filterBy}</h3>
+      <div class="columns"><div class="side">
+        <div data-testid="map-trigger-with-static-map"><img src="/photo.svg" alt="" width="240" height="120">
+          <button onclick="openMap()">${text.showMap}</button></div>
+        <div data-testid="filters-sidebar"><h3>${text.filterBy}</h3>
+        <div data-filters-group="popular"><h3>${text.popular}</h3>
         ${filterItem('fc=2', text.freeCancellation)}${filterItem('review_score=80', text.goodScore)}
-        ${filterItem('hotelfacility=2', text.parking)}</div>
-      <div><h1>${text.found}</h1>
-        <div id="list">${cards(1, count)}</div></div></div></div>
+        ${filterItem('hotelfacility=2', text.parking)}${filterItem('ht_id=204', text.hotels)}</div>
+        <div data-filters-group="di"><h3>${text.neighbourhood}</h3>${filterItem('di=2308', `${text.city} 1`)}</div>
+        </div></div>
+      <div><h1>${text.found}</h1><div class="notice">${text.commission}</div>
+        <div id="list">${cards(1, count)}</div>
+        <div><button class="cta" onclick="loadMore()">${text.more}</button></div></div></div></div>
+    <footer class="blue">${text.footer}</footer><div id="portal"></div>
+    <div role="dialog">Cookie choices</div>
     <template id="more">${cards(count + 1, 20)}</template></body></html>`;
 }
 

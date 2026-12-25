@@ -104,26 +104,96 @@ test('cards look different before dates are chosen and still open the dates', as
   await openResults(`${site}/searchresults.html?ss=Prague`);
   assert.equal(await cardFor(1).locator('.amount').count(), 0);
   await cardFor(1).locator('.primary').click();
-  assert.equal(await page.title(), 'Dates opened');
+  assert.equal(
+    await page.getByLabel('Check-in').evaluate((field) => field.matches(':focus')),
+    true,
+  );
 });
 
-test('the header, search box and filter bar take the calm look', async () => {
+test('the whole page is rebuilt around the hotel list', async () => {
   await openResults();
-  const blueParts = () =>
-    page.evaluate(
-      () =>
-        [...document.querySelectorAll('.blue, .search, .search button')].filter((part) =>
-          ['rgb(0, 59, 149)', 'rgb(0, 108, 228)', 'rgb(255, 183, 0)'].includes(
-            getComputedStyle(part).backgroundColor,
-          ),
-        ).length,
-    );
-  await page.waitForTimeout(700);
-  assert.equal(await blueParts(), 0);
-  assert.equal(await page.getByText('List your property').isVisible(), false);
+  await page.locator('.rail').waitFor();
+  for (const text of [
+    'List your property',
+    'Stays Flights Cars',
+    'Home > Prague',
+    'Commission paid on bookings may affect',
+    'About the site',
+    'Filter by:',
+  ]) {
+    assert.equal(await page.getByText(text).first().isVisible(), false, text);
+  }
+  assert.equal(await page.getByText('Prague: 4,227 properties found').last().isVisible(), true);
+  assert.equal(await page.getByText('Cookie choices').isVisible(), true);
+  assert.equal(await page.getByLabel('Where to').inputValue(), 'Vienna');
+  assert.equal(await page.getByLabel('Check-in').inputValue(), '2027-02-12');
+});
+
+test('a filter button and the filter panel use the filters of the site', async () => {
+  await openResults();
   await page.getByRole('button', { name: 'Free cancellation', exact: true }).click();
   await page.waitForURL(/nflt=fc%3D2/);
   await page.locator('.chip[aria-pressed="true"]', { hasText: 'Free cancellation' }).waitFor();
+  await page.getByRole('button', { name: 'All filters (1)' }).click();
+  const panel = page.getByRole('dialog', { name: 'All filters' });
+  assert.equal(await panel.getByRole('checkbox', { name: 'Free cancellation' }).isChecked(), true);
+  await panel.getByRole('checkbox', { name: /Hotels/ }).check();
+  await page.waitForURL(/ht_id/);
+  await panel.getByRole('button', { name: 'Show results' }).click();
+  await page.locator('.chip[aria-pressed="true"]', { hasText: 'Hotels' }).waitFor();
+});
+
+test('a highest price is added to the search', async () => {
+  await openResults(`${vienna}&nflt=fc%3D2`);
+  await page.getByRole('button', { name: 'All filters (1)' }).click();
+  await page.getByLabel('Highest price per night, CZK').fill('2000');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await page.waitForURL((url) => {
+    return url.searchParams.get('nflt') === 'fc=2;price=CZK-min-2000-1';
+  });
+});
+
+test('searching from the new form keeps filters and changes the trip', async () => {
+  await openResults(filtered);
+  await waitForRules(2);
+  await page.getByLabel('Where to').fill('Salzburg');
+  await page.getByLabel('Adults').fill('3');
+  await page.getByLabel("Children's ages").fill('4, 7');
+  await page.getByLabel("Children's ages").press('Enter');
+  await page.waitForURL(/ss=Salzburg/);
+  const query = new URL(page.url()).searchParams;
+  assert.equal(query.get('group_adults'), '3');
+  assert.deepEqual(query.getAll('age'), ['4', '7']);
+  assert.equal(query.get('checkin'), '2027-02-12');
+  assert.equal(query.get('nflt'), 'fc=2');
+  assert.equal(query.get('order'), 'price');
+});
+
+test('sorting, the map and more results still work', async () => {
+  await openResults();
+  await page.getByRole('button', { name: 'Load more results' }).click();
+  await cardFor(45).waitFor();
+  await page.getByRole('button', { name: 'Open the map' }).click();
+  await page.locator('#portal [role="dialog"]').waitFor();
+  await page.evaluate(() => document.querySelector('#portal').replaceChildren());
+  await page.getByLabel('Sort by').selectOption({ label: 'Lowest price' });
+  await page.waitForURL(/order=price/);
+});
+
+test('the original page is one click away and so is the way back', async () => {
+  await openResults();
+  await page.getByRole('button', { name: 'Original page' }).click();
+  await page.getByText('Home > Prague').waitFor();
+  assert.equal(await page.locator('.rail').count(), 0);
+  await page.getByRole('button', { name: 'Back to the calm page' }).click();
+  await page.locator('.rail').waitFor();
+  assert.equal(await page.getByText('Home > Prague').isVisible(), false);
+});
+
+test('a results page without hotels stays as the site made it', async () => {
+  await page.goto(`${vienna}&empty=1`);
+  await page.getByText('Home > Prague').waitFor();
+  assert.equal(await page.locator('.rail').count(), 0);
 });
 
 test('turning the calm look off brings the original page back', async () => {
