@@ -1,0 +1,36 @@
+[data-calm-hidden] {
+  opacity: 0.55;
+}
+
+:root:not([data-calm-off~="hidePressure"]) [data-calm-pressure],
+:root:not([data-calm-reveal]) [data-calm-hidden] {
+  display: none !important;
+}
+
+.calm-pill {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483000;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background: #14202b;
+  color: #ffffff;
+  font:
+    600 15px / 1.4 system-ui,
+    sans-serif;
+  box-shadow: 0 2px 8px rgb(20 32 43 / 30%);
+  cursor: pointer;
+}
+
+.calm-left {
+  right: auto;
+  left: 20px;
+}
+
+.calm-pill:focus-visible {
+  outline: 3px solid #0b5d63;
+  outline-offset: 2px;
+}

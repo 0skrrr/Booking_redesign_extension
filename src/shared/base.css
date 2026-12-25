@@ -1,0 +1,46 @@
+* {
+  box-sizing: border-box;
+}
+
+p,
+h2,
+h3 {
+  margin: 0;
+}
+
+.quiet {
+  color: #4d5d68;
+}
+
+.note {
+  color: #0b5d63;
+  font-weight: 500;
+}
+
+button,
+.primary {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #0b5d63;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  padding: 0 20px;
+  background: #0b5d63;
+  color: #ffffff;
+}
+
+.primary:hover {
+  background: #084a4f;
+}
+
+:focus-visible {
+  outline: 3px solid #0b5d63;
+  outline-offset: 2px;
+}
